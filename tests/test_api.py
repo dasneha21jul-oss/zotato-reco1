@@ -271,6 +271,43 @@ def test_applied_filters_high_budget_cost_max_null(client: TestClient) -> None:
     assert filters["cost_max"] is None
 
 
+def test_budget_omitted_matches_all_prices(client: TestClient) -> None:
+    resp = client.post(
+        "/recommendations",
+        json={"location": "Banashankari", "cuisine": "Italian"},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["applied_filters"]["budget"] is None
+    assert body["applied_filters"]["cost_min"] is None
+    assert body["applied_filters"]["cost_max"] is None
+    names = {r["name"] for r in body["recommendations"]}
+    assert {"Onesta", "Mid Meal", "High End"} <= names
+
+
+def test_invalid_budget_400(client: TestClient) -> None:
+    resp = client.post(
+        "/recommendations",
+        json={"location": "Banashankari", "budget": "cheap"},
+    )
+    assert resp.status_code == 400
+
+
+def test_restaurant_detail(client: TestClient) -> None:
+    resp = client.get("/restaurants/rest_a")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["name"] == "Onesta"
+    assert body["address"] == "1"
+    assert body["cuisines"] == ["Pizza", "Cafe", "Italian"]
+    assert body["dishes_liked"] == []
+
+
+def test_restaurant_detail_404(client: TestClient) -> None:
+    resp = client.get("/restaurants/missing")
+    assert resp.status_code == 404
+
+
 def test_missing_parquet_fails_startup(tmp_path: Path) -> None:
     settings = Settings(
         _env_file=None,  # type: ignore[call-arg]

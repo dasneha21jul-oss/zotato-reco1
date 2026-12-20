@@ -24,6 +24,7 @@ from fastapi.responses import JSONResponse
 
 from zomato_reco.catalog import Catalog
 from zomato_reco.config import Settings, get_settings
+from zomato_reco.ingest import DISH_LIKED_MAX
 from zomato_reco.llm import HEURISTIC_NOTICE, LlmError, rank_with_llm, restaurant_to_card
 from zomato_reco.preferences import parse_preferences
 from zomato_reco.rank import heuristic_rank
@@ -34,6 +35,7 @@ from zomato_reco.schemas import (
     PreferenceError,
     PreferenceRequest,
     RecommendationResponse,
+    RestaurantDetail,
 )
 
 logger = logging.getLogger(__name__)
@@ -166,6 +168,31 @@ def create_app(
             locations=cat.distinct_locations(),
             cuisines=cat.distinct_cuisines(),
             budgets=["low", "medium", "high"],
+        )
+
+    @app.get("/restaurants/{restaurant_id}", response_model=RestaurantDetail)
+    def restaurant_detail(restaurant_id: str, request: Request) -> RestaurantDetail:
+        cat, _cfg = _state(request)
+        restaurant = cat.get(restaurant_id)
+        if restaurant is None:
+            raise HTTPException(status_code=404, detail="Restaurant not found")
+        raw_dishes = restaurant.dish_liked or ""
+        dishes = [d.strip() for d in raw_dishes.split(",") if d.strip()]
+        if len(raw_dishes) >= DISH_LIKED_MAX and len(dishes) > 1:
+            dishes.pop()
+        return RestaurantDetail(
+            id=restaurant.id,
+            name=restaurant.name,
+            address=restaurant.address,
+            location=restaurant.location,
+            cuisines=list(restaurant.cuisines),
+            rating=restaurant.rating,
+            votes=restaurant.votes,
+            cost_for_two=restaurant.cost_for_two,
+            rest_type=restaurant.rest_type,
+            online_order=restaurant.online_order,
+            book_table=restaurant.book_table,
+            dishes_liked=dishes,
         )
 
     @app.post("/recommendations", response_model=RecommendationResponse)

@@ -48,15 +48,15 @@ def parse_preferences(
 
     if "location" not in body or body.get("location") is None:
         raise PreferenceError("location is required")
-    if "budget" not in body or body.get("budget") is None:
-        raise PreferenceError("budget is required")
 
     location = _canonical_location(str(body["location"]), known_locations)
 
-    budget_raw = str(body["budget"]).strip().casefold()
-    if budget_raw not in _VALID_BUDGETS:
-        raise PreferenceError("budget must be one of: low, medium, high")
-    budget: Budget = budget_raw  # type: ignore[assignment]
+    budget: Budget | None = None
+    budget_raw = str(body.get("budget") or "").strip().casefold()
+    if budget_raw:
+        if budget_raw not in _VALID_BUDGETS:
+            raise PreferenceError("budget must be one of: low, medium, high")
+        budget = budget_raw  # type: ignore[assignment]
 
     cuisine_raw = body.get("cuisine")
     cuisine: str | None

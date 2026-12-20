@@ -51,7 +51,7 @@ def build_messages(
     """Return chat messages; candidates must already be shortlisted."""
     prefs_payload = {
         "location": preferences.location,
-        "budget": preferences.budget,
+        "budget": preferences.budget or "any",
         "cuisine": preferences.cuisine,
         "min_rating": preferences.min_rating,
         "notes": preferences.notes,

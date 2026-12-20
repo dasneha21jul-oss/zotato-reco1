@@ -144,18 +144,19 @@ class Catalog:
                 .list.any()
             )
 
-        cost_min, cost_max = budget_cost_bounds(
-            preferences.budget,
-            low_max=cfg.budget_low_max,
-            medium_max=cfg.budget_medium_max,
-        )
-        cost = pl.col("cost_for_two")
-        cost_expr = cost.is_not_null()
-        if cost_min is not None:
-            cost_expr = cost_expr & (cost >= cost_min)
-        if cost_max is not None:
-            cost_expr = cost_expr & (cost <= cost_max)
-        filtered = filtered.filter(cost_expr)
+        if preferences.budget is not None:
+            cost_min, cost_max = budget_cost_bounds(
+                preferences.budget,
+                low_max=cfg.budget_low_max,
+                medium_max=cfg.budget_medium_max,
+            )
+            cost = pl.col("cost_for_two")
+            cost_expr = cost.is_not_null()
+            if cost_min is not None:
+                cost_expr = cost_expr & (cost >= cost_min)
+            if cost_max is not None:
+                cost_expr = cost_expr & (cost <= cost_max)
+            filtered = filtered.filter(cost_expr)
 
         if preferences.min_rating > 0:
             filtered = filtered.filter(
