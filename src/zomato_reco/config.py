@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     """Runtime configuration. Secrets stay in env; never hard-code keys."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        # Later files win: .env.development.local holds Vercel-pulled dev vars.
+        env_file=(PROJECT_ROOT / ".env", PROJECT_ROOT / ".env.development.local"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
