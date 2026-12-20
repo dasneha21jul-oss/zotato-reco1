@@ -28,6 +28,7 @@ htmlcov/
 data/*.parquet
 data/meta.json
 !data/.gitkeep
+!data/restaurants.parquet
 
 # IDE / OS
 .idea/

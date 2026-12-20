@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zomato Reco — Bangalore Restaurant Recommender</title>
+  <meta name="description" content="AI-powered restaurant recommendations for Bangalore neighbourhoods.">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#E23744',
+            'on-primary': '#0D0D0D',
+            'primary-container': '#381217',
+            'on-primary-container': '#FFDAD8',
+            'secondary': '#F5B83D',
+            'secondary-container': '#33250A',
+            'on-secondary-container': '#FFDEA8',
+            'success': '#22C55E',
+            'success-container': '#0D2918',
+            'on-success-container': '#86EFAC',
+            'error': '#F87171',
+            'error-container': '#381416',
+            'on-error-container': '#FCA5A5',
+            'ai-purple': '#A855F7',
+            'surface': '#0F0F12',
+            'on-surface': '#F5F5F7',
+            'on-surface-variant': '#A1A1AA',
+            'surface-container': '#1A1A1F',
+            'surface-elevated': '#24242B',
+            'outline': '#2E2E36',
+          },
+          borderRadius: { 'sm': '8px', 'DEFAULT': '12px', 'md': '12px', 'lg': '16px', 'full': '9999px' },
+          spacing: { 'xs': '4px', 'sm': '8px', 'md': '12px', 'lg': '16px', 'xl': '24px', '2xl': '32px', '3xl': '48px' },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '800' }],
+            'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px' }],
+            'body-md': ['14px', { lineHeight: '20px' }],
+            'label-lg': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .fill { font-variation-settings: 'FILL' 1; }
+    [hidden] { display: none !important; }
+    input[type="range"] { accent-color: #E23744; }
+    .card-lift { transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms cubic-bezier(0.2, 0, 0, 1); }
+    .card-lift:hover { transform: translateY(-2px); border-color: rgba(226, 55, 68, 0.5); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col">
+    <header class="border-b border-outline bg-surface/95 backdrop-blur-md sticky top-0 z-30">
+      <div class="max-w-[1100px] mx-auto px-xl h-16 flex items-center justify-between gap-lg">
+        <a href="/" class="flex items-center gap-md rounded-md">
+          <span class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">restaurant</span>
+          </span>
+          <span class="flex items-center gap-xs">
+            <span class="font-headline text-title-md text-on-surface">Zomato Reco</span>
+            <span class="material-symbols-outlined text-label-md text-primary" aria-hidden="true">auto_awesome</span>
+          </span>
+        </a>
+        <div id="nav-stats" class="hidden sm:flex items-center gap-lg" hidden>
+          <span id="nav-count" class="text-label-md text-on-surface-variant tabular-nums"></span>
+          <div class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-surface-container border border-outline">
+            <span id="nav-dot" role="status" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span id="nav-ai" class="text-label-sm text-on-surface"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col items-center px-xl py-3xl">
+      <div class="w-full max-w-[680px] flex flex-col gap-2xl">
+        <section class="text-center flex flex-col items-center gap-md">
+          <h1 class="font-display text-display-lg-mobile sm:text-display-lg text-on-surface text-balance">
+            Find your next favourite place to eat in Bangalore
+          </h1>
+          <p class="text-body-lg text-on-surface-variant max-w-prose">
+            Tell us what you&#39;re craving — our AI picks the best spots for you.
+          </p>
+        </section>
+
+        <div id="load-error" role="alert" hidden class="flex items-start gap-sm rounded-md bg-error-container border border-error/30 text-on-error-container px-lg py-md text-body-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">error</span>
+          <div class="flex-1">
+            <p id="load-error-text"></p>
+            <button type="button" id="retry-load" class="mt-sm underline font-semibold">Retry</button>
+          </div>
+        </div>
+
+        <section aria-label="Dining preferences" class="bg-surface-container/90 border border-outline rounded-lg p-xl sm:p-2xl shadow-2xl">
+          <form id="reco-form" novalidate class="flex flex-col gap-xl">
+            <div class="flex flex-col gap-sm relative">
+              <label for="location-input" class="text-label-md text-on-surface flex items-center gap-xs">
+                <span>Location</span><span class="text-primary" aria-hidden="true">*</span>
+              </label>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-md text-body-lg text-primary pointer-events-none" aria-hidden="true">location_on</span>
+                <input id="location-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="location-listbox" aria-required="true" aria-describedby="location-error" placeholder="Loading neighbourhoods…" autocomplete="off" disabled class="w-full rounded-md bg-surface-elevated border border-outline pl-3xl pr-3xl py-md text-body-lg text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/40 focus:outline-none disabled:opacity-60">
+                <button type="button" id="location-toggle" aria-label="Show neighbourhoods" class="absolute right-md text-on-surface-variant hover:text-on-surface rounded-sm">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">expand_more</span>
+                </button>
+              </div>
+              <ul id="location-listbox" role="listbox" hidden class="absolute top-full left-0 right-0 mt-xs max-h-56 overflow-y-auto rounded-md bg-surface-elevated border border-outline shadow-xl z-20 py-xs"></ul>
+              <p id="location-error" role="alert" hidden class="text-label-sm text-error flex items-center gap-xs">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">error</span>
+                <span id="location-error-text">Please choose a location</span>
+              </p>
+            </div>
+
+            <fieldset class="flex flex-col gap-sm">
+              <legend class="text-label-md text-on-surface flex items-center gap-xs mb-xs">
+                <span>Budget for two</span><span class="text-primary" aria-hidden="true">*</span>
+              </legend>
+              <div class="grid grid-cols-3 gap-sm p-xs rounded-md bg-surface-elevated border border-outline" role="radiogroup" aria-label="Budget for two">
+                <button type="button" role="radio" aria-checked="false" data-budget="low" class="budget-btn flex flex-col items-center justify-center text-center px-md py-md rounded-sm text-on-surface-variant hover:text-on-surface transition-colors">
+                  <span class="text-label-md">Low</span>
+                  <span class="text-label-sm opacity-90">Up to ₹400</span>
+                </button>
+                <button type="button" role="radio" aria-checked="true" data-budget="medium" class="budget-btn flex flex-col items-center justify-center text-center px-md py-md rounded-sm bg-primary text-on-primary transition-colors">
+                  <span class="text-label-md">Medium</span>
+                  <span class="text-label-sm opacity-90">₹401–₹800</span>
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-budget="high" class="budget-btn flex flex-col items-center justify-center text-center px-md py-md rounded-sm text-on-surface-variant hover:text-on-surface transition-colors">
+                  <span class="text-label-md">High</span>
+                  <span class="text-label-sm opacity-90">₹801+</span>
+                </button>
+              </div>
+            </fieldset>
+
+            <div class="flex flex-col gap-sm relative">
+              <label for="cuisine-input" class="text-label-md text-on-surface">
+                Cuisine <span class="text-on-surface-variant font-normal">(optional)</span>
+              </label>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-md text-body-lg text-on-surface-variant pointer-events-none" aria-hidden="true">restaurant_menu</span>
+                <input id="cuisine-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cuisine-listbox" placeholder="Any cuisine (North Indian, Biryani, Cafe…)" autocomplete="off" class="w-full rounded-md bg-surface-elevated border border-outline pl-3xl pr-3xl py-md text-body-lg text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/40 focus:outline-none">
+                <button type="button" id="cuisine-clear" aria-label="Clear cuisine" hidden class="absolute right-md text-on-surface-variant hover:text-on-surface rounded-sm">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">close</span>
+                </button>
+              </div>
+              <ul id="cuisine-listbox" role="listbox" hidden class="absolute top-[76px] left-0 right-0 max-h-56 overflow-y-auto rounded-md bg-surface-elevated border border-outline shadow-xl z-20 py-xs"></ul>
+              <div id="cuisine-quick" class="flex flex-wrap items-center gap-sm pt-xs"></div>
+            </div>
+
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <label for="rating-slider" class="text-label-md text-on-surface">Minimum rating</label>
+                <div class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-elevated border border-outline">
+                  <span class="material-symbols-outlined text-label-md text-secondary fill" aria-hidden="true">star</span>
+                  <span id="rating-value" class="text-label-md text-on-surface tabular-nums">4.0</span>
+                </div>
+              </div>
+              <input id="rating-slider" type="range" min="0" max="5" step="0.5" value="4" class="w-full h-2 rounded-full bg-surface-elevated cursor-pointer">
+              <div class="flex items-center justify-between text-label-sm text-on-surface-variant tabular-nums">
+                <span>0.0 (Any)</span>
+                <span id="rating-stars" class="inline-flex items-center gap-xs" aria-hidden="true"></span>
+                <span>5.0</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <label for="notes-textarea" class="text-label-md text-on-surface">
+                  Anything else? <span class="text-on-surface-variant font-normal">(optional)</span>
+                </label>
+                <span id="notes-counter" class="text-label-sm text-on-surface-variant tabular-nums">0 / 500</span>
+              </div>
+              <textarea id="notes-textarea" rows="3" maxlength="500" placeholder="e.g. rooftop seating, good for a date, quick lunch, vegetarian-friendly…" class="w-full rounded-md bg-surface-elevated border border-outline px-lg py-md text-body-lg text-on-surface placeholder:text-on-surface-variant/60 resize-none focus:border-primary focus:ring-2 focus:ring-primary/40 focus:outline-none"></textarea>
+            </div>
+
+            <div id="form-error" role="alert" hidden class="flex items-start gap-sm rounded-md bg-error-container border border-error/30 text-on-error-container px-lg py-md text-body-md">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">error</span>
+              <span id="form-error-text"></span>
+            </div>
+
+            <button type="submit" id="submit-btn" class="w-full inline-flex items-center justify-center gap-sm px-xl py-lg rounded-md bg-primary text-on-primary text-label-lg font-semibold hover:opacity-95 disabled:opacity-60 disabled:cursor-not-allowed">
+              <span id="submit-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              <span id="submit-text">Get recommendations</span>
+            </button>
+          </form>
+        </section>
+
+        <section id="results" aria-live="polite" class="flex flex-col gap-lg scroll-mt-20" hidden></section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const API = '/api';
+      const QUICK_CUISINES = ['North Indian', 'South Indian', 'Chinese', 'Italian', 'Biryani', 'Cafe', 'Continental', 'Andhra'];
+      const MAX_OPTIONS = 80;
+
+      const $ = (id) => document.getElementById(id);
+      const locInput = $('location-input');
+      const locListbox = $('location-listbox');
+      const locError = $('location-error');
+      const cuisineInput = $('cuisine-input');
+      const cuisineListbox = $('cuisine-listbox');
+      const cuisineClear = $('cuisine-clear');
+      const ratingSlider = $('rating-slider');
+      const notes = $('notes-textarea');
+      const form = $('reco-form');
+      const results = $('results');
+
+      let locations = [];
+      let cuisines = [];
+      let budget = 'medium';
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+      function icon(name, extra) {
+        const span = el('span', 'material-symbols-outlined ' + (extra || ''), name);
+        span.setAttribute('aria-hidden', 'true');
+        return span;
+      }
+
+      function show(node, visible) { node.hidden = !visible; }
+
+      // ---------- Header stats ----------
+      async function loadHealth() {
+        try {
+          const resp = await fetch(API + '/health');
+          if (!resp.ok) return;
+          const body = await resp.json();
+          $('nav-count').textContent = Number(body.restaurants || 0).toLocaleString('en-IN') + ' restaurants';
+          const on = Boolean(body.llm_configured);
+          $('nav-ai').textContent = on ? 'AI ranking: On' : 'AI ranking: Off';
+          $('nav-dot').className = 'inline-block w-2 h-2 rounded-full ' + (on ? 'bg-success' : 'bg-secondary');
+          $('nav-dot').setAttribute('aria-label', on ? 'AI ranking active' : 'AI ranking off');
+          show($('nav-stats'), true);
+        } catch (_) { /* header stats are best-effort */ }
+      }
+
+      // ---------- Facets ----------
+      async function loadFacets() {
+        show($('load-error'), false);
+        locInput.disabled = true;
+        locInput.placeholder = 'Loading neighbourhoods…';
+        try {
+          const resp = await fetch(API + '/catalog/facets');
+          if (!resp.ok) throw new Error('Facets request failed (HTTP ' + resp.status + ').');
+          const body = await resp.json();
+          locations = body.locations || [];
+          cuisines = body.cuisines || [];
+          if (!locations.length) throw new Error('The API returned no locations.');
+          locInput.disabled = false;
+          locInput.placeholder = 'Search Bangalore neighbourhood (e.g. Indiranagar, Koramangala…)';
+          renderQuickCuisines();
+        } catch (err) {
+          $('load-error-text').textContent = 'Could not load the restaurant catalog. ' + (err.message || '');
+          show($('load-error'), true);
+          locInput.placeholder = 'Catalog unavailable';
+        }
+      }
+
+      // ---------- Generic combobox ----------
+      function setupCombobox(input, listbox, getItems, onPick) {
+        function render() {
+          const q = input.value.trim().toLowerCase();
+          const items = getItems().filter((v) => v.toLowerCase().includes(q)).slice(0, MAX_OPTIONS);
+          listbox.replaceChildren();
+          if (!items.length) {
+            listbox.appendChild(el('li', 'px-lg py-sm text-body-md text-on-surface-variant', 'No matches'));
+            return;
+          }
+          items.forEach((value) => {
+            const li = el('li', 'px-lg py-sm text-body-md text-on-surface hover:bg-surface-container cursor-pointer', value);
+            li.setAttribute('role', 'option');
+            li.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              input.value = value;
+              toggle(false);
+              onPick(value);
+            });
+            listbox.appendChild(li);
+          });
+        }
+        function toggle(open) {
+          if (open) render();
+          listbox.hidden = !open;
+          input.setAttribute('aria-expanded', String(open));
+        }
+        input.addEventListener('focus', () => toggle(true));
+        input.addEventListener('input', () => { toggle(true); onPick(null); });
+        input.addEventListener('blur', () => toggle(false));
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') toggle(false);
+          if (e.key === 'Enter' && !listbox.hidden) {
+            const first = listbox.querySelector('[role="option"]');
+            if (first) {
+              e.preventDefault();
+              input.value = first.textContent;
+              toggle(false);
+              onPick(first.textContent);
+            }
+          }
+        });
+        return toggle;
+      }
+
+      const toggleLoc = setupCombobox(locInput, locListbox, () => locations, (value) => {
+        if (value || locInput.value.trim()) clearLocationError();
+      });
+      $('location-toggle').addEventListener('click', () => {
+        if (locInput.disabled) return;
+        if (locListbox.hidden) locInput.focus(); else toggleLoc(false);
+      });
+
+      setupCombobox(cuisineInput, cuisineListbox, () => cuisines, () => syncCuisineUi());
+
+      function clearLocationError() {
+        show(locError, false);
+        locInput.removeAttribute('aria-invalid');
+      }
+
+      // ---------- Cuisine quick picks ----------
+      function renderQuickCuisines() {
+        const wrap = $('cuisine-quick');
+        wrap.replaceChildren();
+        QUICK_CUISINES.filter((c) => cuisines.includes(c)).forEach((c) => {
+          const btn = el('button', 'cuisine-quick inline-flex items-center px-md py-xs rounded-full border text-label-sm', c);
+          btn.type = 'button';
+          btn.dataset.cuisine = c;
+          btn.addEventListener('click', () => {
+            cuisineInput.value = cuisineInput.value === c ? '' : c;
+            syncCuisineUi();
+          });
+          wrap.appendChild(btn);
+        });
+        syncCuisineUi();
+      }
+
+      function syncCuisineUi() {
+        const current = cuisineInput.value.trim();
+        show(cuisineClear, Boolean(current));
+        document.querySelectorAll('.cuisine-quick').forEach((btn) => {
+          const active = btn.dataset.cuisine === current;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('text-on-surface', active);
+          btn.classList.toggle('bg-surface-elevated', !active);
+          btn.classList.toggle('border-outline', !active);
+          btn.classList.toggle('text-on-surface-variant', !active);
+        });
+      }
+
+      cuisineClear.addEventListener('click', () => {
+        cuisineInput.value = '';
+        syncCuisineUi();
+        cuisineInput.focus();
+      });
+
+      // ---------- Budget ----------
+      document.querySelectorAll('.budget-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          budget = btn.dataset.budget;
+          document.querySelectorAll('.budget-btn').forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-checked', String(active));
+            b.classList.toggle('bg-primary', active);
+            b.classList.toggle('text-on-primary', active);
+            b.classList.toggle('text-on-surface-variant', !active);
+          });
+        });
+      });
+
+      // ---------- Rating + notes ----------
+      function renderRating() {
+        const value = parseFloat(ratingSlider.value);
+        $('rating-value').textContent = value.toFixed(1);
+        const stars = $('rating-stars');
+        stars.replaceChildren();
+        const filled = Math.round(value);
+        for (let i = 0; i < 5; i++) {
+          stars.appendChild(icon('star', 'text-label-sm ' + (i < filled ? 'text-secondary fill' : 'text-on-surface-variant')));
+        }
+      }
+      ratingSlider.addEventListener('input', renderRating);
+      renderRating();
+
+      notes.addEventListener('input', () => {
+        $('notes-counter').textContent = notes.value.length + ' / 500';
+      });
+
+      // ---------- Submit ----------
+      function setLoading(loading) {
+        $('submit-btn').disabled = loading;
+        $('submit-icon').textContent = loading ? 'progress_activity' : 'auto_awesome';
+        $('submit-icon').classList.toggle('spin', loading);
+        $('submit-text').textContent = loading ? 'Finding recommendations…' : 'Get recommendations';
+      }
+
+      function showFormError(message) {
+        $('form-error-text').textContent = message;
+        show($('form-error'), Boolean(message));
+      }
+
+      function matchLocation(value) {
+        const q = value.trim().toLowerCase();
+        return locations.find((l) => l.toLowerCase() === q) || null;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showFormError('');
+        const raw = locInput.value.trim();
+        if (!raw) {
+          $('location-error-text').textContent = 'Please choose a location';
+          show(locError, true);
+          locInput.setAttribute('aria-invalid', 'true');
+          locInput.focus();
+          return;
+        }
+        const location = matchLocation(raw) || raw;
+
+        const payload = { location, budget, min_rating: parseFloat(ratingSlider.value) };
+        const cuisine = cuisineInput.value.trim();
+        if (cuisine) payload.cuisine = cuisine;
+        const noteText = notes.value.trim();
+        if (noteText) payload.notes = noteText.slice(0, 500);
+
+        setLoading(true);
+        try {
+          const resp = await fetch(API + '/recommendations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          let body = null;
+          try { body = await resp.json(); } catch (_) { /* non-JSON error */ }
+          if (resp.status === 400) {
+            showFormError('Could not use those preferences: ' + ((body && body.detail) || 'invalid request'));
+            show(results, false);
+            return;
+          }
+          if (!resp.ok || !body) {
+            showFormError('Recommendation request failed (HTTP ' + resp.status + '). Please try again.');
+            show(results, false);
+            return;
+          }
+          renderResults(body, payload);
+        } catch (_) {
+          showFormError('Could not reach the recommendation service. Check your connection and try again.');
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      // ---------- Results ----------
+      function fmtCost(v) { return v === null || v === undefined ? 'N/A' : '₹' + Number(v).toLocaleString('en-IN'); }
+      function fmtRating(v) { return v === null || v === undefined ? 'N/A' : Number(v).toFixed(1); }
+
+      function renderCard(card, index) {
+        const article = el('article', 'card-lift flex gap-lg bg-surface-container border border-outline rounded-lg p-xl');
+        article.appendChild(el('div', 'shrink-0 w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center font-display font-bold', String(index)));
+
+        const body = el('div', 'flex-1 min-w-0 flex flex-col gap-sm');
+        const head = el('div', 'flex items-start justify-between gap-md');
+        head.appendChild(el('h3', 'font-headline text-title-md text-on-surface', card.name || 'Restaurant'));
+        const rating = el('span', 'shrink-0 inline-flex items-center gap-xs px-sm py-[2px] rounded-sm bg-success-container text-on-success-container text-label-md font-semibold tabular-nums');
+        rating.append(icon('star', 'text-label-md fill'), document.createTextNode(fmtRating(card.rating)));
+        head.appendChild(rating);
+        body.appendChild(head);
+
+        const meta = el('div', 'flex flex-wrap items-center gap-x-md gap-y-xs text-label-md text-on-surface-variant');
+        const addMeta = (name, text) => {
+          const s = el('span', 'inline-flex items-center gap-xs');
+          s.append(icon(name, 'text-body-lg'), document.createTextNode(text));
+          meta.appendChild(s);
+        };
+        addMeta('location_on', card.location || '—');
+        if (card.rest_type) addMeta('storefront', card.rest_type);
+        addMeta('payments', fmtCost(card.cost_for_two) + ' for two');
+        addMeta('groups', card.votes !== null && card.votes !== undefined ? Number(card.votes).toLocaleString('en-IN') + ' votes' : 'votes N/A');
+        body.appendChild(meta);
+
+        if (card.cuisines && card.cuisines.length) {
+          const chips = el('div', 'flex flex-wrap gap-sm');
+          card.cuisines.forEach((c) => chips.appendChild(el('span', 'px-md py-[2px] rounded-full bg-surface-elevated border border-outline text-label-sm text-on-surface', c)));
+          body.appendChild(chips);
+        }
+
+        if (card.explanation) {
+          const ex = el('div', 'flex items-start gap-sm rounded-md bg-ai-purple/10 border border-ai-purple/25 px-md py-sm text-body-md text-on-surface');
+          ex.append(icon('auto_awesome', 'text-body-lg text-ai-purple mt-[2px]'), el('span', '', card.explanation));
+          body.appendChild(ex);
+        }
+
+        article.appendChild(body);
+        return article;
+      }
+
+      function renderResults(body, payload) {
+        results.replaceChildren();
+        const recs = (body.recommendations || []).slice(0, 5);
+
+        if (recs.length) {
+          const head = el('div', 'flex flex-col gap-xs mt-lg');
+          head.appendChild(el('h2', 'font-headline text-headline-md text-on-surface', 'Top picks for you'));
+          const sourceText = body.source === 'llm' ? 'AI-ranked' : 'Popularity-ranked';
+          head.appendChild(el('p', 'text-label-md text-on-surface-variant',
+            recs.length + ' recommendations · ' + Number(body.candidate_count || 0).toLocaleString('en-IN') + ' matched your filters · ' + sourceText));
+          results.appendChild(head);
+
+          if (body.source === 'heuristic') {
+            const notice = el('div', 'flex items-center gap-sm rounded-md bg-secondary-container border border-secondary/30 text-on-secondary-container px-lg py-md text-body-md');
+            notice.append(icon('info', 'text-title-md text-secondary'),
+              el('span', '', body.notice || 'Showing popularity-based ranking because the language model was unavailable.'));
+            results.appendChild(notice);
+          }
+          if (body.summary) {
+            const summary = el('div', 'flex items-start gap-md rounded-md bg-surface-container border border-outline border-l-[3px] border-l-ai-purple px-lg py-md text-body-md text-on-surface');
+            summary.append(icon('auto_awesome', 'text-title-md text-ai-purple'), el('span', '', body.summary));
+            results.appendChild(summary);
+          }
+          const list = el('div', 'flex flex-col gap-md');
+          recs.forEach((card, i) => list.appendChild(renderCard(card, i + 1)));
+          results.appendChild(list);
+        } else {
+          const applied = body.applied_filters || {};
+          const bits = [
+            'location=' + (applied.location || payload.location),
+            'budget=' + (applied.budget || payload.budget),
+          ];
+          const cuisine = applied.cuisine || payload.cuisine;
+          if (cuisine) bits.push('cuisine=' + cuisine);
+          const minRating = applied.min_rating !== undefined ? applied.min_rating : payload.min_rating;
+          if (Number(minRating) > 0) bits.push('min_rating=' + minRating);
+
+          const empty = el('div', 'mt-lg text-center bg-surface-container border border-dashed border-outline rounded-lg px-xl py-2xl text-body-md text-on-surface-variant flex flex-col items-center gap-xs');
+          empty.append(icon('search_off', 'text-[32px]'),
+            el('h3', 'font-headline text-title-md text-on-surface mt-sm', 'No restaurants matched those filters'),
+            el('p', '', 'Active filters: ' + bits.join(', ')));
+          if (body.relax) empty.appendChild(el('p', '', body.relax));
+          results.appendChild(empty);
+        }
+
+        show(results, true);
+        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      $('retry-load').addEventListener('click', () => { loadFacets(); loadHealth(); });
+
+      loadHealth();
+      loadFacets();
+    })();
+  </script>
+</body>
+</html>

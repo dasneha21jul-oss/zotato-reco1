@@ -13,6 +13,7 @@ CORS: not enabled. The Streamlit UI calls the API from its Python process
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
@@ -72,29 +73,48 @@ def create_app(
     catalog: Catalog | None = None,
     settings: Settings | None = None,
 ) -> FastAPI:
-    """Build the FastAPI app. Pass catalog/settings to skip parquet load (tests)."""
+    """Build the FastAPI app. Pass catalog/settings to skip parquet load (tests).
+
+    The catalog loads in ``lifespan`` and, if that hook never ran (some serverless
+    runtimes skip it), on first request via ``_state``.
+    """
+
+    load_lock = threading.Lock()
+
+    def _ensure_state(app: FastAPI) -> tuple[Catalog, Settings]:
+        state = app.state
+        if getattr(state, "catalog", None) is not None:
+            return state.catalog, state.settings
+        with load_lock:
+            if getattr(state, "catalog", None) is None:
+                _configure_logging()
+                cfg = settings or get_settings()
+                if catalog is not None:
+                    loaded = catalog
+                else:
+                    try:
+                        loaded = Catalog.from_parquet(cfg.zomato_data_path)
+                    except FileNotFoundError as exc:
+                        raise RuntimeError(
+                            f"Catalog parquet missing at {cfg.zomato_data_path}. "
+                            "Run `python -m zomato_reco.ingest` before starting the API."
+                        ) from exc
+                state.settings = cfg
+                state.catalog = loaded
+                logger.info(
+                    "Catalog ready restaurants=%s llm_configured=%s path=%s",
+                    len(loaded),
+                    cfg.llm_configured,
+                    cfg.zomato_data_path,
+                )
+        return state.catalog, state.settings
+
+    def _state(request: Request) -> tuple[Catalog, Settings]:
+        return _ensure_state(request.app)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        _configure_logging()
-        cfg = settings or get_settings()
-        app.state.settings = cfg
-        if catalog is not None:
-            app.state.catalog = catalog
-        else:
-            try:
-                app.state.catalog = Catalog.from_parquet(cfg.zomato_data_path)
-            except FileNotFoundError as exc:
-                raise RuntimeError(
-                    f"Catalog parquet missing at {cfg.zomato_data_path}. "
-                    "Run `python -m zomato_reco.ingest` before starting the API."
-                ) from exc
-        logger.info(
-            "Catalog ready restaurants=%s llm_configured=%s path=%s",
-            len(app.state.catalog),
-            cfg.llm_configured,
-            cfg.zomato_data_path,
-        )
+        _ensure_state(app)
         yield
 
     app = FastAPI(
@@ -131,8 +151,7 @@ def create_app(
 
     @app.get("/health", response_model=HealthResponse)
     def health(request: Request) -> HealthResponse:
-        cat: Catalog = request.app.state.catalog
-        cfg: Settings = request.app.state.settings
+        cat, cfg = _state(request)
         return HealthResponse(
             status="ok",
             restaurants=len(cat),
@@ -141,7 +160,7 @@ def create_app(
 
     @app.get("/catalog/facets", response_model=FacetsResponse)
     def catalog_facets(request: Request) -> FacetsResponse:
-        cat: Catalog = request.app.state.catalog
+        cat, _cfg = _state(request)
         return FacetsResponse(
             city="Bangalore",
             locations=cat.distinct_locations(),
@@ -155,8 +174,7 @@ def create_app(
         request: Request,
     ) -> RecommendationResponse:
         started = time.perf_counter()
-        cat: Catalog = request.app.state.catalog
-        cfg: Settings = request.app.state.settings
+        cat, cfg = _state(request)
 
         try:
             prefs = parse_preferences(

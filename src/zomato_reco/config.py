@@ -5,8 +5,10 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 class Settings(BaseSettings):
     """Runtime configuration. Secrets stay in env; never hard-code keys."""
@@ -32,6 +34,15 @@ class Settings(BaseSettings):
     api_host: str = "127.0.0.1"
     api_port: int = 8000
     api_base_url: str = "http://127.0.0.1:8000"
+
+    @field_validator("zomato_data_path")
+    @classmethod
+    def _resolve_data_path(cls, value: Path) -> Path:
+        """Resolve relative paths against the repo root so serverless CWD does not matter."""
+        if value.is_absolute():
+            return value
+        from_root = PROJECT_ROOT / value
+        return from_root if from_root.exists() else value
 
     @property
     def llm_configured(self) -> bool:

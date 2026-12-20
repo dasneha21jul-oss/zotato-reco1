@@ -202,13 +202,13 @@ Expect HTTP 200, `restaurants` ≈ 12,494, and `source: "llm"` when the key is s
 
 ## 8. Checklist
 
-- [ ] `.gitignore` updated and `data/restaurants.parquet` committed
-- [ ] `api/index.py` added
-- [ ] Catalog path resolved independent of working directory
-- [ ] Lazy catalog loading in place; `pytest` passes
-- [ ] Runtime `requirements.txt` added
-- [ ] `public/index.html` wired to `/api/*`
-- [ ] `vercel.json` and `.vercelignore` added
+- [x] `.gitignore` updated (commit `data/restaurants.parquet`)
+- [x] `api/index.py` added
+- [x] Catalog path resolved independent of working directory
+- [x] Lazy catalog loading in place; `pytest` passes
+- [x] Runtime `requirements.txt` added (ingest/UI deps moved to `pyproject.toml` extras; `ui/requirements.txt` for Streamlit Cloud)
+- [x] `public/index.html` wired to `/api/*`
+- [x] `vercel.json` and `.vercelignore` added
 - [ ] `vercel dev` smoke test passes
 - [ ] Repo imported in Vercel, env vars set, region chosen
 - [ ] Production smoke test passes

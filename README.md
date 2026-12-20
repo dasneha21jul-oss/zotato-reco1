@@ -19,7 +19,7 @@ python -m venv .venv
 # macOS/Linux
 source .venv/bin/activate
 
-pip install -e ".[dev]"
+pip install -e ".[ingest,ui,dev]"
 cp .env.example .env
 # Optional: set LLM_API_KEY in .env for Groq ranking/explanations
 ```
@@ -30,7 +30,7 @@ cp .env.example .env
 python -m zomato_reco.ingest
 ```
 
-Writes `data/restaurants.parquet` and `data/meta.json`.
+Writes `data/restaurants.parquet` and `data/meta.json`. The parquet is committed so deployments can bundle it; re-run ingest and recommit when the catalog changes.
 
 ## Demo script (two terminals)
 
@@ -79,6 +79,19 @@ curl -s -X POST http://127.0.0.1:8000/recommendations \
 Measured locally after Phase 6 polish: warm **heuristic** path ~5 ms; the same Banashankari + Italian + medium request with Groq returned in ~2.4 s (`source: llm`). Latency is dominated by the model when configured.
 
 OpenAPI docs: http://127.0.0.1:8000/docs
+
+## Deploy (Vercel)
+
+The repo deploys to Vercel as a static frontend (`public/index.html`) plus a FastAPI serverless function (`api/index.py`) under `/api/*` on the same origin. See [deployment_plan.md](deployment_plan.md) for details.
+
+1. Commit `data/restaurants.parquet` and push to GitHub.
+2. Import the repo in Vercel with framework preset **Other** (no build command).
+3. Set `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL` in **Settings → Environment Variables**.
+4. Deploy, then check `https://<project>.vercel.app/api/health`.
+
+Vercel installs only the API runtime dependencies from `requirements.txt`. To preview locally: `vercel dev`.
+
+The Streamlit UI can be hosted separately on Streamlit Community Cloud (`ui/app.py`, dependencies in `ui/requirements.txt`) with the secret `API_BASE_URL = "https://<project>.vercel.app/api"`.
 
 ## Tests
 

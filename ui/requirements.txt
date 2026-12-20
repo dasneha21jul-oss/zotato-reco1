@@ -1,0 +1,3 @@
+# Streamlit Community Cloud dependencies for ui/app.py (HTTP client only).
+streamlit>=1.37.0
+httpx>=0.27.0
