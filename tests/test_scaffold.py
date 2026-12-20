@@ -16,8 +16,8 @@ def test_settings_defaults() -> None:
     assert settings.result_limit == 5
     assert settings.budget_low_max == 400
     assert settings.budget_medium_max == 800
-    assert settings.llm_base_url == "https://api.groq.com/openai/v1"
-    assert settings.llm_model == "openai/gpt-oss-120b"
+    assert settings.llm_base_url == "https://api.x.ai/v1"
+    assert settings.llm_model == "grok-4.20-0309-non-reasoning"
     assert settings.llm_configured is False
 
 

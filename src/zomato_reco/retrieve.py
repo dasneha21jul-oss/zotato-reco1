@@ -24,11 +24,13 @@ def applied_filters(
 ) -> dict:
     """Filter metadata for API responses."""
     cfg = settings or get_settings()
-    cost_min, cost_max = budget_cost_bounds(
-        preferences.budget,
-        low_max=cfg.budget_low_max,
-        medium_max=cfg.budget_medium_max,
-    )
+    cost_min, cost_max = None, None
+    if preferences.budget is not None:
+        cost_min, cost_max = budget_cost_bounds(
+            preferences.budget,
+            low_max=cfg.budget_low_max,
+            medium_max=cfg.budget_medium_max,
+        )
     return {
         "location": preferences.location,
         "budget": preferences.budget,
@@ -46,11 +48,12 @@ def build_relax_hint(preferences: NormalizedPreferences) -> str:
         suggestions.append("drop or broaden cuisine")
     if preferences.min_rating > 0:
         suggestions.append("lower the minimum rating")
-    suggestions.append("widen budget")
-    active = [
-        f"location={preferences.location}",
-        f"budget={preferences.budget}",
-    ]
+    active = [f"location={preferences.location}"]
+    if preferences.budget is not None:
+        suggestions.append("widen budget")
+        active.append(f"budget={preferences.budget}")
+    if not suggestions:
+        suggestions.append("try a nearby neighbourhood")
     if preferences.cuisine:
         active.append(f"cuisine={preferences.cuisine}")
     if preferences.min_rating > 0:

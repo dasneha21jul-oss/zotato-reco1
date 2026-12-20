@@ -16,17 +16,17 @@ class PreferenceRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     location: str
-    budget: Budget
+    budget: Budget | None = None
     cuisine: str | None = None
     min_rating: float = Field(default=0.0, ge=0.0, le=5.0)
     notes: str | None = Field(default=None, max_length=500)
 
 
 class NormalizedPreferences(BaseModel):
-    """Validated preferences ready for retrieve/rank."""
+    """Validated preferences ready for retrieve/rank. ``budget=None`` means any price."""
 
     location: str
-    budget: Budget
+    budget: Budget | None = None
     cuisine: str | None = None
     min_rating: float = 0.0
     notes: str | None = None
@@ -61,6 +61,21 @@ class RestaurantCard(BaseModel):
     location: str
     rest_type: str | None = None
     explanation: str | None = None
+
+
+class RestaurantDetail(BaseModel):
+    id: str
+    name: str
+    address: str = ""
+    location: str
+    cuisines: list[str]
+    rating: float | None = None
+    votes: int = 0
+    cost_for_two: int | None = None
+    rest_type: str | None = None
+    online_order: bool = False
+    book_table: bool = False
+    dishes_liked: list[str] = Field(default_factory=list)
 
 
 class RecommendationResponse(BaseModel):

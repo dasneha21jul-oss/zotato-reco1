@@ -418,7 +418,7 @@ Expected model JSON:
 }
 ```
 
-- Provider: any OpenAI-compatible `POST /chat/completions` endpoint (OpenAI, Groq, OpenRouter, or a local server).
+- Provider: any OpenAI-compatible `POST /chat/completions` endpoint (xAI Grok — the current default — OpenAI, Groq, OpenRouter, or a local server).
 - Model name, base URL, and API key come from environment variables.
 - Temperature `0.2` so rankings stay stable across repeats.
 - `response_format: json_object` when the provider supports it; otherwise the parser still extracts JSON.

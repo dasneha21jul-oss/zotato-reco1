@@ -1,8 +1,8 @@
 # Zomato Reco
 
-AI-powered restaurant recommendations for **Bangalore neighborhoods** only. The app filters a cleaned Zomato catalog by hard preferences (location, budget, cuisine, minimum rating), shortlists up to 15 candidates, then uses Groq to rank and explain up to 5 picks. Structured facts (name, rating, cost) always come from the catalog join — never from free-form model text.
+AI-powered restaurant recommendations for **Bangalore neighborhoods** only. The app filters a cleaned Zomato catalog by hard preferences (location, budget, cuisine, minimum rating), shortlists up to 15 candidates, then uses xAI Grok to rank and explain up to 5 picks. Structured facts (name, rating, cost) always come from the catalog join — never from free-form model text.
 
-If no Groq API key is set (or the model fails), the same request still returns a heuristically ranked list with a clear notice.
+If no xAI API key is set (or the model fails), the same request still returns a heuristically ranked list with a clear notice.
 
 ## Dataset constraint
 
@@ -21,7 +21,7 @@ source .venv/bin/activate
 
 pip install -e ".[ingest,ui,dev]"
 cp .env.example .env
-# Optional: set LLM_API_KEY in .env for Groq ranking/explanations
+# Optional: set LLM_API_KEY in .env (xAI key from https://console.x.ai) for Grok ranking/explanations
 ```
 
 ## Ingest (once)
@@ -55,9 +55,9 @@ CORS is not required: Streamlit calls the API from its Python process, not the b
 | Variable | Purpose |
 | --- | --- |
 | `ZOMATO_DATA_PATH` | Path to `restaurants.parquet` (default `data/restaurants.parquet`) |
-| `LLM_BASE_URL` | Groq OpenAI-compatible URL (`https://api.groq.com/openai/v1`) |
-| `LLM_API_KEY` | Groq API key; leave empty for heuristic-only |
-| `LLM_MODEL` | Default `openai/gpt-oss-120b` |
+| `LLM_BASE_URL` | xAI OpenAI-compatible URL (`https://api.x.ai/v1`); any OpenAI-compatible provider works |
+| `LLM_API_KEY` | xAI API key (`xai-…`); leave empty for heuristic-only |
+| `LLM_MODEL` | Default `grok-4.20-0309-non-reasoning` |
 | `CANDIDATE_LIMIT` | Shortlist size (default 15) |
 | `RESULT_LIMIT` | Cards returned (default 5) |
 | `BUDGET_LOW_MAX` / `BUDGET_MEDIUM_MAX` | Cost-for-two band edges (400 / 800) |
@@ -76,7 +76,7 @@ curl -s -X POST http://127.0.0.1:8000/recommendations \
   -d "{\"location\":\"Banashankari\",\"budget\":\"medium\",\"cuisine\":\"Italian\",\"min_rating\":4.0,\"notes\":\"family friendly\"}"
 ```
 
-Measured locally after Phase 6 polish: warm **heuristic** path ~5 ms; the same Banashankari + Italian + medium request with Groq returned in ~2.4 s (`source: llm`). Latency is dominated by the model when configured.
+Measured locally after Phase 6 polish: warm **heuristic** path ~5 ms; the same Banashankari + Italian + medium request with an LLM returned in ~2.4 s (`source: llm`; measured with the earlier Groq setup). Latency is dominated by the model when configured.
 
 OpenAPI docs: http://127.0.0.1:8000/docs
 

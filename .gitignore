@@ -17,6 +17,9 @@ build/
 venv/
 env/
 
+# Local server logs
+*.log
+
 # Test / type / coverage
 .pytest_cache/
 .coverage

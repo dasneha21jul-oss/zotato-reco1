@@ -10,9 +10,12 @@ from zomato_reco.schemas import NormalizedPreferences, Restaurant
 SYSTEM_PROMPT = """\
 You recommend Bangalore restaurants only from the JSON candidates provided.
 You must return a single JSON object matching this schema:
-{"summary": string, "recommendations": [{"restaurant_id": string, "rank": number, "explanation": string}]}
+{"summary": string, "recommendations": [{"restaurant_id": string, "restaurant_name": string, "rank": number, "explanation": string}]}
 Rules:
 - Every restaurant_id must be copied exactly from the candidate list.
+- restaurant_name must be the exact name of the candidate with that restaurant_id.
+- Each explanation must describe only the restaurant named in its entry; \
+never reuse another candidate's rating, cost, or votes.
 - Do not invent or change names, ratings, costs, or cuisines.
 - Rank at most 5 restaurants (rank 1 is best).
 - Each explanation is 1–2 sentences and must cite a concrete field \
@@ -51,7 +54,7 @@ def build_messages(
     """Return chat messages; candidates must already be shortlisted."""
     prefs_payload = {
         "location": preferences.location,
-        "budget": preferences.budget,
+        "budget": preferences.budget or "any",
         "cuisine": preferences.cuisine,
         "min_rating": preferences.min_rating,
         "notes": preferences.notes,
