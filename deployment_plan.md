@@ -99,23 +99,35 @@ Tailwind is loaded from CDN in the mockup, so no build step is required.
 
 ### 2.7 Add `vercel.json`
 
+The project uses [Vercel Services](https://vercel.com/docs/services): one Vercel project, two services, one domain.
+
 ```json
 {
-  "functions": {
-    "api/index.py": {
-      "maxDuration": 30,
-      "includeFiles": "{src/**,data/restaurants.parquet}"
-    }
+  "services": {
+    "api": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "api/index.py",
+      "functions": {
+        "api/index.py": {
+          "maxDuration": 30,
+          "includeFiles": "{src/**,data/restaurants.parquet}"
+        }
+      }
+    },
+    "web": { "root": "public/" }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index" }
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
   ]
 }
 ```
 
-- `includeFiles` bundles the package source and the parquet into the function.
-- `maxDuration: 30` gives the Groq call headroom; the API already falls back to heuristic ranking if the LLM errors.
-- Static files in `public/` are served automatically at `/`.
+- `/api/*` goes to the FastAPI service; it receives the original `/api/...` path, which `root_path="/api"` maps onto the existing routes.
+- Everything else goes to the static `web` service (`public/index.html`), which calls `/api/*` same-origin.
+- `includeFiles` bundles the package source and the parquet into the function; `maxDuration: 30` gives the Groq call headroom.
+- No service bindings: neither service calls the other server-side.
 
 ### 2.8 Add `.vercelignore`
 
