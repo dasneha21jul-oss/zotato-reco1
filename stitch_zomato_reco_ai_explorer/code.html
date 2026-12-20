@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zomato Reco — Bangalore Restaurant Recommender</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#E23744',
+        'on-primary': '#0D0D0D',
+        'primary-container': '#381217',
+        'on-primary-container': '#FFDAD8',
+        'secondary': '#F5B83D',
+        'on-secondary': '#0F0F12',
+        'secondary-container': '#33250A',
+        'on-secondary-container': '#FFDEA8',
+        'success': '#22C55E',
+        'on-success': '#0F0F12',
+        'success-container': '#0D2918',
+        'on-success-container': '#86EFAC',
+        'error': '#F87171',
+        'on-error': '#0F0F12',
+        'error-container': '#381416',
+        'on-error-container': '#FCA5A5',
+        'ai-purple': '#A855F7',
+        'surface': '#0F0F12',
+        'on-surface': '#F5F5F7',
+        'on-surface-variant': '#A1A1AA',
+        'muted': '#71717A',
+        'surface-container': '#1A1A1F',
+        'on-surface-container': '#F5F5F7',
+        'surface-elevated': '#24242B',
+        'on-surface-elevated': '#F5F5F7',
+        'outline': '#2E2E36',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    input[type="range"] { accent-color: #E23744; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navigation -->
+    <header class="border-b border-outline bg-surface/95 backdrop-blur-md sticky top-0 z-30">
+      <div class="max-w-[1100px] mx-auto px-xl h-16 flex items-center justify-between gap-lg">
+        <a href="#" class="flex items-center gap-md rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">restaurant</span>
+          </span>
+          <span class="flex items-center gap-xs">
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Zomato Reco</span>
+            <span class="material-symbols-outlined text-label-md text-primary" aria-hidden="true">auto_awesome</span>
+          </span>
+        </a>
+
+        <div class="flex items-center gap-lg">
+          <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">12,494 restaurants</span>
+          <div class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-surface-container border border-outline">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="AI ranking active" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">AI ranking: On</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Hero + Preference Form -->
+    <main class="flex-1 flex flex-col items-center justify-center px-xl py-3xl">
+      <div class="w-full max-w-[680px] flex flex-col gap-2xl">
+        <!-- Hero -->
+        <section class="text-center flex flex-col items-center gap-md">
+          <h1 class="font-display text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+            Find your next favourite place to eat in Bangalore
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            Tell us what you&#39;re craving — our AI picks the best spots for you.
+          </p>
+        </section>
+
+        <!-- Preference Card -->
+        <section aria-label="Dining preferences" class="bg-surface-container/90 backdrop-blur-md border border-outline rounded-lg p-2xl shadow-2xl">
+          <form id="reco-form" novalidate class="flex flex-col gap-xl">
+            <!-- 1. Location (Required) -->
+            <div class="flex flex-col gap-sm relative">
+              <label for="location-input" class="font-label text-label-md text-on-surface flex items-center gap-xs" data-design-text-token="label-md">
+                <span>Location</span>
+                <span class="text-primary" aria-hidden="true">*</span>
+              </label>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-md text-body-lg text-primary pointer-events-none" aria-hidden="true">location_on</span>
+                <input id="location-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="location-listbox" aria-required="true" aria-describedby="location-error" value="Indiranagar" placeholder="Search Bangalore neighbourhood (e.g. Indiranagar, Koramangala...)" autocomplete="off" class="w-full rounded-md bg-surface-elevated border border-outline pl-3xl pr-3xl py-md text-body-lg text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/40 focus:outline-none">
+                <button type="button" id="location-toggle" aria-label="Toggle neighbourhoods" class="absolute right-md text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">expand_more</span>
+                </button>
+              </div>
+              <ul id="location-listbox" role="listbox" hidden class="absolute top-full left-0 right-0 mt-xs max-h-56 overflow-y-auto rounded-md bg-surface-elevated border border-outline shadow-xl z-20 py-xs">
+                <li role="option" data-value="Indiranagar" class="px-lg py-sm text-body-md text-on-surface hover:bg-surface-container cursor-pointer flex items-center justify-between"><span>Indiranagar</span><span class="text-label-sm text-on-surface-variant">1,420 spots</span></li>
+                <li role="option" data-value="Koramangala 5th Block" class="px-lg py-sm text-body-md text-on-surface hover:bg-surface-container cursor-pointer flex items-center justify-between"><span>Koramangala 5th Block</span><span class="text-label-sm text-on-surface-variant">980 spots</span></li>
+                <li role="option" data-value="BTM" class="px-lg py-sm text-body-md text-on-surface hover:bg-surface-container cursor-pointer flex items-center justify-between"><span>BTM</span><span class="text-label-sm text-on-surface-variant">1,150 spots</span></li>
+                <li role="option" data-value="HSR" class="px-lg py-sm text-body-md text-on-surface hover:bg-surface-container cursor-pointer flex items-center justify-between"><span>HSR</span><span class="text-label-sm text-on-surface-variant">890 spots</span></li>
+                <li role="option" data-value="Bellandur" class="px-lg py-sm text-body-md text-on-surface hover:bg-surface-container cursor-pointer flex items-center justify-between"><span>Bellandur</span><span class="text-label-sm text-on-surface-variant">640 spots</span></li>
+                <li role="option" data-value="Brigade Road" class="px-lg py-sm text-body-md text-on-surface hover:bg-surface-container cursor-pointer flex items-center justify-between"><span>Brigade Road</span><span class="text-label-sm text-on-surface-variant">530 spots</span></li>
+                <li role="option" data-value="Whitefield" class="px-lg py-sm text-body-md text-on-surface hover:bg-surface-container cursor-pointer flex items-center justify-between"><span>Whitefield</span><span class="text-label-sm text-on-surface-variant">1,310 spots</span></li>
+              </ul>
+              <p id="location-error" role="alert" hidden class="font-body text-label-sm text-error flex items-center gap-xs" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">error</span>
+                <span>Please choose a location</span>
+              </p>
+            </div>
+
+            <!-- 2. Budget (Required) -->
+            <fieldset class="flex flex-col gap-sm">
+              <legend class="font-label text-label-md text-on-surface flex items-center gap-xs mb-xs" data-design-text-token="label-md">
+                <span>Budget</span>
+                <span class="text-primary" aria-hidden="true">*</span>
+              </legend>
+              <div class="grid grid-cols-3 gap-sm p-xs rounded-md bg-surface-elevated border border-outline" role="radiogroup" aria-label="Budget for two">
+                <button type="button" role="radio" aria-checked="false" data-budget="low" class="budget-btn flex flex-col items-center justify-center text-center px-md py-md rounded-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Low</span>
+                  <span class="font-body text-label-sm opacity-90" data-design-text-token="label-sm">Up to ₹400 for two</span>
+                </button>
+                <button type="button" role="radio" aria-checked="true" data-budget="medium" class="budget-btn flex flex-col items-center justify-center text-center px-md py-md rounded-sm bg-primary text-on-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">Medium</span>
+                  <span class="font-body text-label-sm" data-design-text-token="label-sm">₹400–₹800 for two</span>
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-budget="high" class="budget-btn flex flex-col items-center justify-center text-center px-md py-md rounded-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">High</span>
+                  <span class="font-body text-label-sm opacity-90" data-design-text-token="label-sm">₹800+ for two</span>
+                </button>
+              </div>
+            </fieldset>
+
+            <!-- 3. Cuisine (Optional) -->
+            <div class="flex flex-col gap-sm relative">
+              <label for="cuisine-input" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Cuisine <span class="text-on-surface-variant font-normal">(optional)</span>
+              </label>
+              <div class="rounded-md bg-surface-elevated border border-outline p-md flex flex-wrap items-center gap-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40">
+                <div id="cuisine-chips" class="flex flex-wrap items-center gap-sm">
+                  <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-xs pl-md pr-sm py-xs rounded-full bg-surface-container border border-outline text-on-surface font-label text-label-sm">
+                    <span data-design-text-token="label-sm">Any cuisine</span>
+                  </span>
+                </div>
+                <input id="cuisine-input" type="text" role="combobox" aria-expanded="false" aria-controls="cuisine-listbox" placeholder="Add cuisines (North Indian, Biryani, Cafe...)" autocomplete="off" class="flex-1 min-w-[180px] bg-transparent border-0 p-0 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:ring-0 focus:outline-none">
+              </div>
+              <div class="flex flex-wrap items-center gap-sm pt-xs">
+                <button type="button" data-cuisine="North Indian" class="cuisine-quick inline-flex items-center px-md py-xs rounded-full bg-surface-elevated border border-outline text-on-surface-variant font-label text-label-sm hover:text-on-surface hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">North Indian</button>
+                <button type="button" data-cuisine="South Indian" class="cuisine-quick inline-flex items-center px-md py-xs rounded-full bg-surface-elevated border border-outline text-on-surface-variant font-label text-label-sm hover:text-on-surface hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">South Indian</button>
+                <button type="button" data-cuisine="Chinese" class="cuisine-quick inline-flex items-center px-md py-xs rounded-full bg-surface-elevated border border-outline text-on-surface-variant font-label text-label-sm hover:text-on-surface hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Chinese</button>
+                <button type="button" data-cuisine="Italian" class="cuisine-quick inline-flex items-center px-md py-xs rounded-full bg-surface-elevated border border-outline text-on-surface-variant font-label text-label-sm hover:text-on-surface hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Italian</button>
+                <button type="button" data-cuisine="Biryani" class="cuisine-quick inline-flex items-center px-md py-xs rounded-full bg-surface-elevated border border-outline text-on-surface-variant font-label text-label-sm hover:text-on-surface hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Biryani</button>
+                <button type="button" data-cuisine="Cafe" class="cuisine-quick inline-flex items-center px-md py-xs rounded-full bg-surface-elevated border border-outline text-on-surface-variant font-label text-label-sm hover:text-on-surface hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Cafe</button>
+                <button type="button" data-cuisine="Continental" class="cuisine-quick inline-flex items-center px-md py-xs rounded-full bg-surface-elevated border border-outline text-on-surface-variant font-label text-label-sm hover:text-on-surface hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Continental</button>
+                <button type="button" data-cuisine="Andhra" class="cuisine-quick inline-flex items-center px-md py-xs rounded-full bg-surface-elevated border border-outline text-on-surface-variant font-label text-label-sm hover:text-on-surface hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Andhra</button>
+              </div>
+            </div>
+
+            <!-- 4. Minimum rating -->
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <label for="rating-slider" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Minimum rating</label>
+                <div class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-elevated border border-outline">
+                  <span class="material-symbols-outlined text-label-md text-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span id="rating-value" class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">4.0</span>
+                </div>
+              </div>
+              <input id="rating-slider" type="range" min="0" max="5" step="0.5" value="4.0" class="w-full h-2 rounded-full bg-surface-elevated cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <div class="flex items-center justify-between text-label-sm text-on-surface-variant tabular-nums">
+                <span data-design-text-token="label-sm">0.0 (Any)</span>
+                <span class="inline-flex items-center gap-xs" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-label-sm text-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-label-sm text-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-label-sm text-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-label-sm text-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-label-sm text-on-surface-variant" aria-hidden="true">star</span>
+                </span>
+                <span data-design-text-token="label-sm">5.0</span>
+              </div>
+            </div>
+
+            <!-- 5. Anything else? (Optional) -->
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <label for="notes-textarea" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                  Anything else? <span class="text-on-surface-variant font-normal">(optional)</span>
+                </label>
+                <span id="notes-counter" class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">0 / 500</span>
+              </div>
+              <textarea id="notes-textarea" rows="3" maxlength="500" placeholder="e.g. rooftop seating, good for a date, quick lunch, vegetarian-friendly…" class="w-full rounded-md bg-surface-elevated border border-outline px-lg py-md text-body-lg text-on-surface placeholder:text-on-surface-variant/60 resize-none focus:border-primary focus:ring-2 focus:ring-primary/40 focus:outline-none"></textarea>
+            </div>
+
+            <!-- Submit CTA -->
+            <button type="submit" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-sm px-xl py-lg rounded-md bg-primary text-on-primary font-label text-label-lg font-semibold transition-colors duration-state-change ease-state-change hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">Get recommendations</span>
+            </button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const locInput = document.getElementById('location-input');
+      const locListbox = document.getElementById('location-listbox');
+      const locToggle = document.getElementById('location-toggle');
+      const locError = document.getElementById('location-error');
+      const ratingSlider = document.getElementById('rating-slider');
+      const ratingVal = document.getElementById('rating-value');
+      const notes = document.getElementById('notes-textarea');
+      const counter = document.getElementById('notes-counter');
+      const form = document.getElementById('reco-form');
+
+      function toggleListbox(show) {
+        locListbox.hidden = !show;
+        locInput.setAttribute('aria-expanded', String(show));
+      }
+
+      locInput.addEventListener('focus', () => toggleListbox(true));
+      locToggle.addEventListener('click', () => toggleListbox(locListbox.hidden));
+      locInput.addEventListener('input', () => {
+        const q = locInput.value.toLowerCase();
+        locListbox.querySelectorAll('li').forEach(li => {
+          li.hidden = !li.dataset.value.toLowerCase().includes(q);
+        });
+        toggleListbox(true);
+        if (locInput.value.trim()) {
+          locError.hidden = true;
+          locInput.removeAttribute('aria-invalid');
+        }
+      });
+
+      locListbox.querySelectorAll('li').forEach(li => {
+        li.addEventListener('click', () => {
+          locInput.value = li.dataset.value;
+          toggleListbox(false);
+          locError.hidden = true;
+          locInput.removeAttribute('aria-invalid');
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#location-listbox') && e.target !== locInput && !e.target.closest('#location-toggle')) {
+          toggleListbox(false);
+        }
+      });
+
+      document.querySelectorAll('.budget-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.budget-btn').forEach(b => {
+            b.setAttribute('aria-checked', 'false');
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('text-on-surface-variant');
+          });
+          btn.setAttribute('aria-checked', 'true');
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('text-on-surface-variant');
+        });
+      });
+
+      ratingSlider.addEventListener('input', () => {
+        ratingVal.textContent = parseFloat(ratingSlider.value).toFixed(1);
+      });
+
+      notes.addEventListener('input', () => {
+        counter.textContent = `${notes.value.length} / 500`;
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!locInput.value.trim()) {
+          locError.hidden = false;
+          locInput.setAttribute('aria-invalid', 'true');
+          locInput.focus();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
