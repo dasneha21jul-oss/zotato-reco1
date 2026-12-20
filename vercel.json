@@ -13,7 +13,8 @@
       }
     },
     "web": {
-      "root": "public/"
+      "root": "public/",
+      "devCommand": "python3 -m http.server $PORT --bind 127.0.0.1"
     }
   },
   "rewrites": [
