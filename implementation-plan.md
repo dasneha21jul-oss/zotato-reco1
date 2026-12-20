@@ -110,6 +110,8 @@ Phases 4 and 5 can overlap after Phase 3: the UI can target the heuristic API wh
 
 ### LLM provider (Groq)
 
+> **Update:** the project has since moved from Groq to **xAI Grok**. Current defaults are `LLM_BASE_URL=https://api.x.ai/v1` and `LLM_MODEL=grok-4.20-0309-non-reasoning`, with an xAI key (`xai-…`) in `LLM_API_KEY`. No code changes were needed because `llm.py` uses the generic OpenAI-compatible client. The Groq details below are kept as the original plan.
+
 Use Groq’s OpenAI-compatible Chat Completions API so `llm.py` stays provider-swappable via env:
 
 | Setting | Groq value |

@@ -82,10 +82,10 @@ def settings() -> Settings:
     )
 
 
-def test_groq_settings_defaults() -> None:
+def test_xai_settings_defaults() -> None:
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
-    assert settings.llm_base_url == "https://api.groq.com/openai/v1"
-    assert settings.llm_model == "openai/gpt-oss-120b"
+    assert settings.llm_base_url == "https://api.x.ai/v1"
+    assert settings.llm_model == "grok-4.20-0309-non-reasoning"
     assert settings.llm_configured is False
 
 

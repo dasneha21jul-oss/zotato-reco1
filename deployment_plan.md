@@ -17,7 +17,7 @@ How to deploy Zomato Reco (FastAPI API + UI) on [Vercel](https://vercel.com/).
 Browser ──► Vercel
             ├── /            static frontend (public/index.html, from stitch_zomato_reco_ai_explorer/code.html)
             └── /api/*       FastAPI serverless function (api/index.py → zomato_reco.main:app)
-                              └── reads bundled data/restaurants.parquet, calls Groq
+                              └── reads bundled data/restaurants.parquet, calls xAI Grok
 ```
 
 Frontend and API share one origin, so no CORS is needed.
@@ -126,7 +126,7 @@ The project uses [Vercel Services](https://vercel.com/docs/services): one Vercel
 
 - `/api/*` goes to the FastAPI service; it receives the original `/api/...` path, which `root_path="/api"` maps onto the existing routes.
 - Everything else goes to the static `web` service (`public/index.html`), which calls `/api/*` same-origin.
-- `includeFiles` bundles the package source and the parquet into the function; `maxDuration: 30` gives the Groq call headroom.
+- `includeFiles` bundles the package source and the parquet into the function; `maxDuration: 30` gives the LLM call headroom.
 - No service bindings: neither service calls the other server-side.
 
 ### 2.8 Add `.vercelignore`
@@ -169,9 +169,9 @@ Check:
 
 | Variable | Value |
 | --- | --- |
-| `LLM_API_KEY` | Groq API key (secret — never commit) |
-| `LLM_BASE_URL` | `https://api.groq.com/openai/v1` |
-| `LLM_MODEL` | `openai/gpt-oss-120b` |
+| `LLM_API_KEY` | xAI API key, `xai-…` (secret — never commit) |
+| `LLM_BASE_URL` | `https://api.x.ai/v1` |
+| `LLM_MODEL` | `grok-4.20-0309-non-reasoning` |
 | `ZOMATO_DATA_PATH` | `data/restaurants.parquet` |
 | `CANDIDATE_LIMIT` | `15` |
 | `RESULT_LIMIT` | `5` |
@@ -200,7 +200,7 @@ Expect HTTP 200, `restaurants` ≈ 12,494, and `source: "llm"` when the key is s
 | --- | --- |
 | Function bundle too large (polars is big) | Slim `requirements.txt` (2.5), `.vercelignore` (2.8). If still too large, swap polars for plain `pyarrow`/JSON catalog. |
 | Cold starts (~1–3 s: import polars + load parquet) | Lazy load + cache in module scope (2.4); catalog is small. |
-| Groq latency or rate limits | `maxDuration: 30`; existing heuristic fallback returns results with a notice. |
+| xAI latency or rate limits | `maxDuration: 30`; existing heuristic fallback returns results with a notice. |
 | Parquet missing in bundle | `includeFiles` in `vercel.json`; `/api/health` confirms the restaurant count. |
 | Secret leakage | Key only in Vercel env vars; `.env` is gitignored and in `.vercelignore`; API never logs keys. |
 | Stale catalog | Re-run `python -m zomato_reco.ingest` locally, commit the new parquet, push. |

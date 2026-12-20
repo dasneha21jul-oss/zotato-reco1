@@ -83,6 +83,31 @@ def _rank_key(raw: Any) -> tuple[int, float]:
     return (0, value)
 
 
+def _normalize_name(name: str) -> str:
+    return " ".join(name.casefold().split())
+
+
+def _resolve_restaurant_id(
+    rid: str,
+    claimed_name: Any,
+    by_id: dict[str, Restaurant],
+    ids_by_name: dict[str, list[str]],
+) -> str | None:
+    """Return the candidate id the entry describes, or None to drop it.
+
+    The model sometimes pairs one candidate's explanation with another's id;
+    the echoed name decides which restaurant the explanation belongs to.
+    """
+    if claimed_name is None or not str(claimed_name).strip():
+        return rid if rid in by_id else None
+    matches = ids_by_name.get(_normalize_name(str(claimed_name)), [])
+    if rid in matches:
+        return rid
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
 def parse_llm_response(
     content: str,
     candidates: list[Restaurant],
@@ -113,6 +138,9 @@ def parse_llm_response(
         raise LlmError("recommendations must be an array")
 
     by_id = {r.id: r for r in candidates}
+    ids_by_name: dict[str, list[str]] = {}
+    for r in candidates:
+        ids_by_name.setdefault(_normalize_name(r.name), []).append(r.id)
     items: list[tuple[Any, str, str]] = []
     for entry in raw_recs:
         if not isinstance(entry, dict):
@@ -120,8 +148,16 @@ def parse_llm_response(
         rid = entry.get("restaurant_id")
         if rid is None:
             continue
-        rid_str = str(rid)
-        if rid_str not in by_id:
+        rid_str = _resolve_restaurant_id(
+            str(rid), entry.get("restaurant_name"), by_id, ids_by_name
+        )
+        if rid_str is None:
+            if str(rid) in by_id:
+                logger.warning(
+                    "Dropped LLM entry: restaurant_name %r does not match id %s",
+                    entry.get("restaurant_name"),
+                    rid,
+                )
             continue
         explanation = entry.get("explanation", "")
         if explanation is None:

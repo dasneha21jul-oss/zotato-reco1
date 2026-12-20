@@ -21,9 +21,9 @@ class Settings(BaseSettings):
 
     zomato_data_path: Path = Path("data/restaurants.parquet")
 
-    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_base_url: str = "https://api.x.ai/v1"
     llm_api_key: str = ""
-    llm_model: str = "openai/gpt-oss-120b"
+    llm_model: str = "grok-4.20-0309-non-reasoning"
 
     candidate_limit: int = 15
     result_limit: int = 5

@@ -223,6 +223,47 @@ def test_parse_invented_facts_ignored(candidates: list[Restaurant]) -> None:
     assert card.cost_for_two == 600
 
 
+def test_parse_matching_restaurant_name_kept(candidates: list[Restaurant]) -> None:
+    content = """
+    {"summary": "", "recommendations": [
+      {"restaurant_id": "rest_a", "restaurant_name": " onesta ", "rank": 1,
+       "explanation": "Rated 4.6."}
+    ]}
+    """
+    result = parse_llm_response(content, candidates)
+    assert [c.id for c in result.recommendations] == ["rest_a"]
+
+
+def test_parse_mismatched_id_remapped_to_named_candidate(
+    candidates: list[Restaurant],
+) -> None:
+    content = """
+    {"summary": "", "recommendations": [
+      {"restaurant_id": "rest_c", "restaurant_name": "Onesta", "rank": 1,
+       "explanation": "Highest rating (4.6) at 600 for two."},
+      {"restaurant_id": "rest_b", "restaurant_name": "Vinny", "rank": 2,
+       "explanation": "Rated 4.2."}
+    ]}
+    """
+    result = parse_llm_response(content, candidates)
+    assert [c.id for c in result.recommendations] == ["rest_a", "rest_b"]
+    assert result.recommendations[0].name == "Onesta"
+    assert "4.6" in (result.recommendations[0].explanation or "")
+
+
+def test_parse_unknown_restaurant_name_dropped(candidates: list[Restaurant]) -> None:
+    content = """
+    {"summary": "", "recommendations": [
+      {"restaurant_id": "rest_a", "restaurant_name": "Ghost Diner", "rank": 1,
+       "explanation": "Not a candidate."},
+      {"restaurant_id": "rest_b", "restaurant_name": "Vinny", "rank": 2,
+       "explanation": "Rated 4.2."}
+    ]}
+    """
+    result = parse_llm_response(content, candidates)
+    assert [c.id for c in result.recommendations] == ["rest_b"]
+
+
 def test_build_messages_payload(
     prefs: NormalizedPreferences,
     candidates: list[Restaurant],
